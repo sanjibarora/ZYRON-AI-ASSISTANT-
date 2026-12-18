@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08090d">
+<title>ZYRON AI</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><span>Z</span></div>
+      <div><div class="brand-name">ZYRON <span>AI</span></div><div class="brand-tag">INTELLIGENCE, REDEFINED</div></div>
+      <button class="icon-btn close-sidebar" id="closeSidebar" aria-label="Close menu">×</button>
+    </div>
+    <button class="new-chat" id="newChat"><span class="plus">＋</span> New conversation <kbd>⌘ K</kbd></button>
+    <div class="side-label">WORKSPACE</div>
+    <nav class="nav">
+      <button class="nav-item active"><span class="nav-icon">◈</span> Chat <span class="nav-count">01</span></button>
+      <button class="nav-item" id="exploreBtn"><span class="nav-icon">✧</span> Explore</button>
+      <button class="nav-item" id="libraryBtn"><span class="nav-icon">▤</span> Library</button>
+    </nav>
+    <div class="side-label history-label">RECENT</div>
+    <div class="history" id="history">
+      <button class="history-item selected"><span>◦</span> Welcome to ZYRON</button>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="plan-card"><div class="plan-top"><span class="pulse"></span> SYSTEM STATUS</div><strong>Interface ready</strong><small>AI engine not connected</small><div class="plan-line"><i></i></div></div>
+      <div class="profile-wrap">
+        <button class="profile" id="profileBtn" aria-expanded="false" aria-controls="profileMenu">
+          <div class="avatar">S</div><div class="profile-copy"><strong>Sanjib</strong><small>Personal workspace</small></div><span class="dots">•••</span>
+        </button>
+        <div class="profile-menu" id="profileMenu" hidden>
+          <div class="profile-menu-head"><div class="avatar">S</div><div><strong>Sanjib</strong><small>Personal workspace</small></div></div>
+          <div class="profile-menu-divider"></div>
+          <button class="profile-menu-item" data-profile-action="profile"><span>◉</span> My profile</button>
+          <button class="profile-menu-item" data-profile-action="settings"><span>⚙</span> Settings</button>
+          <button class="profile-menu-item" data-profile-action="personalization"><span>✧</span> Personalization</button>
+          <button class="profile-menu-item" data-profile-action="history"><span>◷</span> Chat history</button>
+          <button class="profile-menu-item" data-profile-action="help"><span>?</span> Help & support</button>
+          <div class="profile-menu-divider"></div>
+          <button class="profile-menu-item danger" data-profile-action="logout"><span>↪</span> Log out</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+      <div class="crumb"><span>Workspace</span><b>/</b><strong>Chat</strong></div>
+      <div class="top-actions"><div class="model-pill"><span class="status-dot"></span> ZYRON Core <span class="chevron">⌄</span></div><button class="icon-btn" id="themeBtn" title="Toggle appearance">◐</button></div>
+    </header>
+
+    <section class="chat-area" id="chatArea">
+      <div class="welcome" id="welcome">
+        <div class="eyebrow"><span class="eyebrow-line"></span> YOUR AI WORKSPACE <span class="eyebrow-line"></span></div>
+        <div class="orb-wrap"><div class="orb"><div class="orb-core">Z</div><i></i><b></b><em></em></div></div>
+        <h1>Think beyond.<br><span>Build what's next.</span></h1>
+        <p class="welcome-sub">Your ideas deserve a powerful space. Start a conversation with<br class="desktop-only"> ZYRON AI and turn curiosity into creation.</p>
+        <div class="suggestions">
+          <button class="suggestion" data-prompt="Help me plan a new project"><span class="s-icon">✦</span><span><b>Plan a project</b><small>Turn an idea into a clear roadmap</small></span><span class="s-arrow">↗</span></button>
+          <button class="suggestion" data-prompt="Explain a complex topic simply"><span class="s-icon">⌘</span><span><b>Learn something</b><small>Make difficult topics easier</small></span><span class="s-arrow">↗</span></button>
+          <button class="suggestion" data-prompt="Help me write something creative"><span class="s-icon">✎</span><span><b>Create content</b><small>Write, brainstorm and refine</small></span><span class="s-arrow">↗</span></button>
+          <button class="suggestion" data-prompt="Help me debug my code"><span class="s-icon">〈〉</span><span><b>Build with code</b><small>Explore ideas and solve problems</small></span><span class="s-arrow">↗</span></button>
+        </div>
+      </div>
+      <div class="messages" id="messages"></div>
+    </section>
+
+    <footer class="composer-wrap">
+      <div class="composer">
+        <textarea id="promptInput" rows="1" placeholder="Message ZYRON AI..." aria-label="Message ZYRON AI"></textarea>
+        <div class="composer-bottom"><div class="composer-tools"><button class="tool-btn" id="attachBtn" title="Attachments (coming soon)">＋</button><span class="composer-hint">Be curious. Make something great.</span></div><button class="send-btn" id="sendBtn" aria-label="Send message">↑</button></div>
+      </div>
+      <div class="disclaimer"><span class="tiny-lock">◇</span> ZYRON AI is in preview mode. Connect an AI engine to enable real responses.</div>
+    </footer>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal-backdrop" id="profileModal">
+  <div class="modal profile-detail-modal">
+    <button class="modal-close" id="profileModalClose">×</button>
+    <div class="modal-icon" id="profileModalIcon">⚙</div>
+    <h2 id="profileModalTitle">Settings</h2>
+    <p id="profileModalDescription">Manage your ZYRON AI preferences.</p>
+    <div id="profileModalBody"></div>
+  </div>
+</div>
+<div class="modal-backdrop" id="libraryModal">
+  <div class="modal library-modal">
+    <button class="modal-close" id="libraryClose">×</button>
+    <div class="modal-icon">▤</div><h2>Library</h2>
+    <p>Your saved ZYRON responses, stored on this device.</p>
+    <div id="libraryItems" class="library-items"><div class="library-empty">Nothing saved yet. Use “Save” on an AI response.</div></div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
