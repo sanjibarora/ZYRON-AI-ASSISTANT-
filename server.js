@@ -1,97 +1,97 @@
 const express = require("express");
+const cors = require("cors");
 const path = require("path");
 require("dotenv").config();
 
 const app = express();
-const PORT = process.env.PORT || 3000;
 
-app.use(express.json({ limit: "1mb" }));
-
-// Serve index.html, style.css and app.js from the project directory.
-app.use(express.static(__dirname));
+app.use(cors());
+app.use(express.json());
 
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "index.html"));
 });
 
-app.get("/api/health", (req, res) => {
-  res.json({
-    ok: true,
-    service: "ZYRON AI",
-    aiConfigured: Boolean(process.env.GROQ_API_KEY)
-  });
-});
-
 app.post("/api/chat", async (req, res) => {
   try {
-    if (!process.env.GROQ_API_KEY) {
-      return res.status(503).json({
-        error: "AI engine is not configured. Add GROQ_API_KEY in the Render environment settings."
+    const apiKey = process.env.GROQ_API_KEY;
+
+    if (!apiKey) {
+      return res.status(500).json({
+        error: "Groq API key is missing. Check Render environment variables."
       });
     }
 
-    // The frontend sends { messages: [...] }. Also accept { message: "..." }
-    // for compatibility with older clients.
-    const incoming = Array.isArray(req.body.messages)
+    const messages = Array.isArray(req.body.messages)
       ? req.body.messages
-      : (typeof req.body.message === "string"
-          ? [{ role: "user", content: req.body.message }]
-          : []);
+      : req.body.message
+        ? [{ role: "user", content: req.body.message }]
+        : [];
 
-    const messages = incoming
-      .filter(m =>
-        m &&
-        (m.role === "user" || m.role === "assistant") &&
-        typeof m.content === "string" &&
-        m.content.trim()
-      )
-      .slice(-30)
-      .map(m => ({ role: m.role, content: m.content.slice(0, 12000) }));
-
-    if (!messages.length || messages[messages.length - 1].role !== "user") {
-      return res.status(400).json({ error: "A user message is required." });
+    if (!messages.length) {
+      return res.status(400).json({
+        error: "Message is required"
+      });
     }
 
-    const upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${process.env.GROQ_API_KEY}`,
-        "Content-Type": "application/json"
+    const safeMessages = [
+      {
+        role: "system",
+        content: "You are ZYRON AI, a helpful and intelligent AI assistant."
       },
-      body: JSON.stringify({
-        model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
-        messages: [
-          {
-            role: "system",
-            content: "You are ZYRON AI, a helpful, clear and intelligent AI assistant. Be accurate, safe and friendly."
-          },
-          ...messages
-        ],
-        temperature: 0.7
-      })
+      ...messages
+        .filter(m =>
+          ["user", "assistant"].includes(m.role) &&
+          typeof m.content === "string"
+        )
+        .map(m => ({
+          role: m.role,
+          content: m.content
+        }))
+    ];
+
+    const response = await fetch(
+      "https://api.groq.com/openai/v1/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${apiKey}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: "openai/gpt-oss-120b",
+          messages: safeMessages,
+          temperature: 0.7,
+          max_completion_tokens: 2048
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      console.error("Groq API error:", data);
+      return res.status(response.status).json({
+        error: data.error?.message || "AI API request failed"
+      });
+    }
+
+    res.json({
+      reply: data.choices?.[0]?.message?.content ||
+        "No response generated."
     });
 
-    const data = await upstream.json();
-
-    if (!upstream.ok) {
-      console.error("Groq API error:", data.error?.message || upstream.statusText);
-      return res.status(upstream.status).json({
-        error: data.error?.message || "The AI provider returned an error."
-      });
-    }
-
-    const reply = data.choices?.[0]?.message?.content;
-    if (!reply) {
-      return res.status(502).json({ error: "The AI provider returned an empty response." });
-    }
-
-    res.json({ reply });
   } catch (error) {
-    console.error("Chat route error:", error);
-    res.status(500).json({ error: "ZYRON AI server error. Please try again." });
+    console.error("Server error:", error);
+
+    res.status(500).json({
+      error: "Internal server error"
+    });
   }
 });
 
+const PORT = process.env.PORT || 3000;
+
 app.listen(PORT, () => {
-  console.log(`ZYRON AI server is running on port ${PORT}`);
+  console.log(`ZYRON AI running on port ${PORT}`);
 });
